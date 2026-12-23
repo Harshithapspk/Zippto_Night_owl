@@ -1,0 +1,6 @@
+check,treatment,control,test,p_value,status
+User count (50/50 SRM check),"21,098 (50.23%)","20,902 (49.77%)",Chi-square GOF,0.3389,BALANCED
+Pre-launch orders / user (W1-W8),3.4076,3.4141,Welch t-test,0.8257,BALANCED
+Pre-launch GMV / user (W1-W8),"₹1,961.78","₹1,972.91",Welch t-test,0.5337,BALANCED
+City distribution (4 cities),Chi2=2.41,4 cities,Chi-square independence,0.4925,BALANCED
+Account tenure at launch (days),253.6,256.6,Welch t-test,0.0088,IMBALANCED

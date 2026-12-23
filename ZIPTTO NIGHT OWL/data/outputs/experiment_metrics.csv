@@ -1,0 +1,11 @@
+metric,unit,treatment,control,abs_diff,rel_lift_pct,ci_95_low,ci_95_high,p_value,significant_005,test_method
+Night Buyer Conversion Rate,%,21.528,21.175,0.353,1.67,-0.431,1.137,0.37728,False,Two-proportion z-test (Wald 95% CI)
+Night Repeat Rate (among night buyers),%,88.111,83.258,4.853,5.83,3.405,6.301,5.1536e-11,True,Two-proportion z-test (Wald 95% CI)
+Night Orders per Assigned User,orders,0.7467,0.6501,0.0966,14.85,0.067,0.1262,1.661e-10,True,Welch t-test + Bootstrap 95% CI (2k)
+Day Orders per Assigned User,orders,3.4539,3.4213,0.0326,0.95,-0.0245,0.0874,0.27517,False,Welch t-test + Bootstrap 95% CI (2k)
+Night GMV per Assigned User,INR,355.0855,308.5141,46.5714,15.1,31.7448,61.3231,3.4733e-10,True,Welch t-test + Bootstrap 95% CI (2k)
+Night CM per Assigned User,INR,-24.5768,-5.4058,-19.1711,-354.64,-20.5087,-17.8875,4.881e-174,True,Welch t-test + Bootstrap 95% CI (2k)
+Total Post-Launch CM per Assigned User,INR,311.9727,326.1314,-14.1587,-4.34,-20.196,-8.2706,8.4277e-06,True,Welch t-test + Bootstrap 95% CI (2k)
+Night AOV (user-level mean among buyers),INR,473.893,474.338,-0.445,-0.09,-6.0686,5.321,0.88446,False,Welch t-test + Bootstrap 95% CI (2k)
+Night CM per Order (order-level ref.),INR,-32.9137,-8.3149,-24.5987,-295.84,-25.8884,-23.3091,9.3072e-299,True,Welch t-test
+Night Delivery Fee per Order,INR,0.0,25.0,-25.0,-100.0,-25.0,-25.0,0.0,True,Welch t-test

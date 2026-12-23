@@ -1,0 +1,5 @@
+model,MAE,RMSE,MAPE_pct
+2-Week Moving Average (Baseline),35.0,37.9,0.99
+Damped Holt Exponential Smoothing,54.4,54.4,1.53
+Simple Exponential Smoothing (SES),76.9,78.2,2.17
+Linear Trend (OLS),127.3,129.0,3.59

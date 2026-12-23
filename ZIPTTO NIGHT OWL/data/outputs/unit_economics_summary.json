@@ -1,0 +1,17 @@
+{
+  "total_store_nights": 896,
+  "zero_order_store_nights": 0,
+  "min_orders_per_store_night": 10,
+  "avg_orders_per_store_night": 32.75,
+  "max_orders_per_store_night": 66,
+  "total_night_store_fixed_cost_inr": 2060800.0,
+  "total_night_rider_cost_inr": 1701894.0,
+  "total_night_packaging_cost_inr": 205401.0,
+  "total_night_operating_cost_inr": 3968095.0,
+  "night_cm_per_order_inr": -21.52,
+  "day_cm_per_order_inr": 97.17,
+  "night_total_cm_inr": -631513.43,
+  "day_total_cm_inr": 14030313.76,
+  "night_cm_per_order_after_refunds_inr": -24.36,
+  "day_cm_per_order_after_refunds_inr": 94.88
+}

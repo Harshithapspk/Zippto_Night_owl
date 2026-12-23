@@ -1,0 +1,74 @@
+{
+  "balance_checks": [
+    {
+      "check": "User count (50/50 SRM check)",
+      "treatment": "21,098 (50.23%)",
+      "control": "20,902 (49.77%)",
+      "test": "Chi-square GOF",
+      "p_value": 0.3389,
+      "status": "BALANCED"
+    },
+    {
+      "check": "Pre-launch orders / user (W1-W8)",
+      "treatment": "3.4076",
+      "control": "3.4141",
+      "test": "Welch t-test",
+      "p_value": 0.8257,
+      "status": "BALANCED"
+    },
+    {
+      "check": "Pre-launch GMV / user (W1-W8)",
+      "treatment": "\u20b91,961.78",
+      "control": "\u20b91,972.91",
+      "test": "Welch t-test",
+      "p_value": 0.5337,
+      "status": "BALANCED"
+    },
+    {
+      "check": "City distribution (4 cities)",
+      "treatment": "Chi2=2.41",
+      "control": "4 cities",
+      "test": "Chi-square independence",
+      "p_value": 0.4925,
+      "status": "BALANCED"
+    },
+    {
+      "check": "Account tenure at launch (days)",
+      "treatment": "253.6",
+      "control": "256.6",
+      "test": "Welch t-test",
+      "p_value": 0.0088,
+      "status": "IMBALANCED"
+    }
+  ],
+  "weekly_trend_summary": {
+    "lift_slope_pct_pts_per_week": -4.258,
+    "lift_trend_r_squared": 0.814,
+    "lift_trend_p_value": 0.0022,
+    "week9_lift_pct": 36.57,
+    "week16_lift_pct": -0.03,
+    "early_half_avg_lift_pct": 22.56,
+    "late_half_avg_lift_pct": 7.53
+  },
+  "overall_night_orders_per_user_treat": 0.74671,
+  "overall_night_orders_per_user_ctrl": 0.65013,
+  "overall_lift_pct": 14.85,
+  "city_night_cm_treat_vs_ctrl": {
+    "Bengaluru": {
+      "treat_orders_per_user": 0.7359,
+      "ctrl_orders_per_user": 0.6646
+    },
+    "Gurugram": {
+      "treat_orders_per_user": 0.7654,
+      "ctrl_orders_per_user": 0.628
+    },
+    "Hyderabad": {
+      "treat_orders_per_user": 0.7124,
+      "ctrl_orders_per_user": 0.6449
+    },
+    "Mumbai": {
+      "treat_orders_per_user": 0.7681,
+      "ctrl_orders_per_user": 0.6503
+    }
+  }
+}

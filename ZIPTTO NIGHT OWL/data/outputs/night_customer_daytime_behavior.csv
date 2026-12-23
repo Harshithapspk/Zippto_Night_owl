@@ -1,0 +1,5 @@
+customer_segment,users,avg_pre_day_orders,avg_post_day_orders,avg_post_day_gmv,avg_post_night_orders,avg_total_post_orders,avg_total_post_gmv,avg_total_post_cm,scope
+Day-Only / Non-Night Customers,33032,3.3991,3.4373,1978.0213,0.0,3.4373,1978.0213,334.1021,"All 42,000 Assigned Users"
+Night Customers (1+ night order),8968,3.4539,3.4391,1976.5447,3.272,6.7111,3530.9776,263.4634,"All 42,000 Assigned Users"
+Day-Only / Non-Night Customers,28612,3.7304,3.9683,2283.5873,0.0,3.9683,2283.5873,385.7144,Active Post-Launch Buyers Only
+Night Customers (1+ night order),8968,3.4539,3.4391,1976.5447,3.272,6.7111,3530.9776,263.4634,Active Post-Launch Buyers Only

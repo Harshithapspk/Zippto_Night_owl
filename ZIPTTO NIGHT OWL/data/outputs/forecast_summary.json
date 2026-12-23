@@ -1,0 +1,84 @@
+{
+  "n_historical_weeks": 8,
+  "selected_model": "2-Week Moving Average (Baseline)",
+  "validation_split": "Train: Weeks 9-14 (6 wks) | Holdout: Weeks 15-16 (2 wks)",
+  "ols_weekly_slope_orders": -51.6,
+  "ols_trend_p_value": 0.0091,
+  "model_comparison": [
+    {
+      "model": "2-Week Moving Average (Baseline)",
+      "MAE": 35.0,
+      "RMSE": 37.9,
+      "MAPE_pct": 0.99,
+      "val_preds": [
+        3587.5,
+        3587.5
+      ]
+    },
+    {
+      "model": "Simple Exponential Smoothing (SES)",
+      "MAE": 76.9,
+      "RMSE": 78.2,
+      "MAPE_pct": 2.17,
+      "val_preds": [
+        3629.4,
+        3629.4
+      ]
+    },
+    {
+      "model": "Damped Holt Exponential Smoothing",
+      "MAE": 54.4,
+      "RMSE": 54.4,
+      "MAPE_pct": 1.53,
+      "val_preds": [
+        3512.5,
+        3483.7
+      ]
+    },
+    {
+      "model": "Linear Trend (OLS)",
+      "MAE": 127.3,
+      "RMSE": 129.0,
+      "MAPE_pct": 3.59,
+      "val_preds": [
+        3460.3,
+        3390.0
+      ]
+    }
+  ],
+  "forecast_weeks_17_20": [
+    {
+      "order_week": 17,
+      "week_start_date": "2026-11-23",
+      "forecast_best": 3552.0,
+      "lower_95": 3349.0,
+      "upper_95": 3756.0
+    },
+    {
+      "order_week": 18,
+      "week_start_date": "2026-11-30",
+      "forecast_best": 3552.0,
+      "lower_95": 3264.0,
+      "upper_95": 3841.0
+    },
+    {
+      "order_week": 19,
+      "week_start_date": "2026-12-07",
+      "forecast_best": 3552.0,
+      "lower_95": 3199.0,
+      "upper_95": 3906.0
+    },
+    {
+      "order_week": 20,
+      "week_start_date": "2026-12-14",
+      "forecast_best": 3552.0,
+      "lower_95": 3145.0,
+      "upper_95": 3960.0
+    }
+  ],
+  "limitations": [
+    "Only 8 post-launch weekly observations exist \u2014 insufficient to capture monthly/festival seasonality.",
+    "Assumes no major pricing, promo, city expansion, or free-delivery policy changes during Weeks 17-20.",
+    "Prediction intervals widen with forecast horizon due to small sample size (n=8 weeks)."
+  ]
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "question_no": "Q1",
+    "business_question": "How many delivered orders are there after cleaning across all 16 weeks?",
+    "final_answer": "316,981 delivered orders",
+    "sql_query": "-- [Q1] Delivered orders after cleaning across all 16 weeks\nSELECT COUNT(*) AS delivered_orders_all_16_weeks\nFROM orders_delivered_clean;",
+    "business_interpretation": "After removing 3,702 duplicate order_ids, 900 test rows, 10,005 refund records, and 8,661 cancelled orders, 316,981 valid delivered orders remain across 16 complete weeks (2026-08-03 to 2026-11-22 IST).",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q2",
+    "business_question": "What is the net GMV (GMV minus refunds) by city since launch? Rank the cities.",
+    "final_answer": "#1 Bengaluru: \u20b932,123,771.74; #2 Mumbai: \u20b929,164,027.49; #3 Gurugram: \u20b917,017,372.66; #4 Hyderabad: \u20b916,815,852.52",
+    "sql_query": "-- [Q2] Net GMV (GMV minus refunds) by city since launch, ranked highest to lowest\nSELECT\n    city,\n    COUNT(*) AS delivered_orders,\n    ROUND(SUM(gmv), 2) AS gross_gmv,\n    ROUND(SUM(refund_gmv), 2) AS refunded_gmv,\n    ROUND(SUM(gmv - refund_gmv), 2) AS net_gmv,\n    RANK() OVER (ORDER BY SUM(gmv - refund_gmv) DESC) AS gmv_rank\nFROM orders_delivered_clean\nWHERE since_launch = true\nGROUP BY city\nORDER BY net_gmv DESC;",
+    "business_interpretation": "Bengaluru and Mumbai dominate revenue, generating the largest share of post-launch net GMV, followed by Gurugram and Hyderabad.",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q3",
+    "business_question": "What percentage of orders since launch are night orders?",
+    "final_answer": "16.89% (29,343 / 173,726)",
+    "sql_query": "-- [Q3] Share of orders since launch that are night orders (%)\nSELECT\n    SUM(CASE WHEN is_night = true THEN 1 ELSE 0 END) AS night_orders,\n    COUNT(*) AS total_orders_since_launch,\n    ROUND(100.0 * SUM(CASE WHEN is_night = true THEN 1 ELSE 0 END) / COUNT(*), 4) AS night_order_share_pct\nFROM orders_delivered_clean\nWHERE since_launch = true;",
+    "business_interpretation": "Midnight-to-4 AM orders represent a meaningful share of post-launch volume (~1 in 6 orders), showing real late-night demand.",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q4",
+    "business_question": "What is the average order value (GMV) for night orders and day orders since launch?",
+    "final_answer": "Night: \u20b9475.08 | Day: \u20b9575.30",
+    "sql_query": "-- [Q4] Average order value (GMV) for night orders and day orders since launch\nSELECT\n    period_label,\n    COUNT(*) AS orders,\n    ROUND(AVG(gmv), 2) AS aov_gmv\nFROM orders_delivered_clean\nWHERE since_launch = true\nGROUP BY period_label\nORDER BY period_label DESC;",
+    "business_interpretation": "Night basket size differs from daytime by \u20b9-100.22 per order (-17.4%).",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q5",
+    "business_question": "What is the on-time delivery percentage for night and day orders since launch?",
+    "final_answer": "Night: 80.31% | Day: 66.58%",
+    "sql_query": "-- [Q5] On-time delivery percentage for night and day orders since launch\nSELECT\n    period_label,\n    COUNT(*) AS orders,\n    SUM(CASE WHEN delivered_minutes <= promised_minutes THEN 1 ELSE 0 END) AS on_time_orders,\n    ROUND(100.0 * SUM(CASE WHEN delivered_minutes <= promised_minutes THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time_pct\nFROM orders_delivered_clean\nWHERE since_launch = true\nGROUP BY period_label\nORDER BY period_label DESC;",
+    "business_interpretation": "Difference (Night \u2212 Day) = +13.73 percentage points (note night orders carry a 15-min SLA promise vs 10-min for daytime).",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q6",
+    "business_question": "What is contribution margin per order for night and day orders since launch?",
+    "final_answer": "Night: \u20b9-21.52 | Day: \u20b997.17",
+    "sql_query": "-- [Q6] Contribution margin per order for night and day orders since launch\n-- Includes full 896 night-enabled store-night calendar (zero-order nights included)\nWITH store_night_totals AS (\n    SELECT SUM(fixed_store_night_cost_inr) AS total_night_store_cost\n    FROM v_store_night_calendar\n)\nSELECT\n    u.period_label,\n    COUNT(*) AS orders,\n    ROUND(AVG(u.net_revenue), 2) AS avg_net_revenue,\n    ROUND(AVG(u.rider_cost_per_order), 2) AS avg_rider_cost,\n    ROUND(AVG(u.packaging_cost_per_order), 2) AS avg_packaging_cost,\n    ROUND(\n        CASE WHEN u.period_label = 'Night'\n             THEN (SELECT total_night_store_cost FROM store_night_totals) / COUNT(*)\n             ELSE 0.0\n        END, 2\n    ) AS avg_night_store_cost,\n    ROUND(AVG(u.contribution_margin), 2) AS cm_per_order,\n    ROUND(SUM(u.contribution_margin), 2) AS total_contribution_margin\nFROM v_order_unit_economics u\nWHERE u.since_launch = true\nGROUP BY u.period_label\nORDER BY u.period_label DESC;",
+    "business_interpretation": "Night orders generate \u20b9-21.52 CM/order vs \u20b997.17 for Day \u2014 driven by higher rider cost (\u20b958 vs \u20b934-42) and \u20b92,300/store-night fixed costs across 896 store-nights.",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q7",
+    "business_question": "Which city has the most negative contribution margin per night order?",
+    "final_answer": "Hyderabad (\u20b9-52.14/order) | Full rank: Hyderabad: \u20b9-52.14/order (5,061 orders); Gurugram: \u20b9-50.65/order (5,239 orders); Mumbai: \u20b9-9.41/order (8,973 orders); Bengaluru: \u20b9-1.77/order (10,070 orders)",
+    "sql_query": "-- [Q7] City ranking by night contribution margin per order (most negative first)\nWITH city_store_costs AS (\n    SELECT city, SUM(fixed_store_night_cost_inr) AS total_city_store_cost\n    FROM v_store_night_calendar\n    GROUP BY city\n)\nSELECT\n    u.city,\n    COUNT(*) AS night_orders,\n    ROUND(AVG(u.gmv), 2) AS avg_gmv,\n    ROUND(AVG(u.net_revenue), 2) AS avg_net_revenue,\n    ROUND(AVG(u.rider_cost_per_order), 2) AS avg_rider_cost,\n    ROUND(AVG(u.packaging_cost_per_order), 2) AS avg_packaging_cost,\n    ROUND(c.total_city_store_cost / COUNT(*), 2) AS avg_store_cost,\n    ROUND(AVG(u.contribution_margin), 2) AS night_cm_per_order,\n    ROUND(SUM(u.contribution_margin), 2) AS total_night_cm\nFROM v_order_unit_economics u\nJOIN city_store_costs c ON u.city = c.city\nWHERE u.since_launch = true AND u.is_night = true\nGROUP BY u.city, c.total_city_store_cost\nORDER BY night_cm_per_order ASC;",
+    "business_interpretation": "Hyderabad performs worst per night order because lower order density spreads the fixed \u20b92,300 store-night cost across fewer orders.",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q8",
+    "business_question": "What is the night repeat rate (customers with 2+ night orders / customers with 1+ night order)?",
+    "final_answer": "85.72% (7,687 / 8,968 night customers)",
+    "sql_query": "-- [Q8] Night repeat rate (2+ night orders / 1+ night order customers since launch)\nWITH customer_night_counts AS (\n    SELECT customer_id, COUNT(*) AS night_orders\n    FROM orders_delivered_clean\n    WHERE since_launch = true AND is_night = true\n    GROUP BY customer_id\n)\nSELECT\n    COUNT(*) AS unique_night_customers,\n    SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) AS repeat_night_customers,\n    ROUND(100.0 * SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS night_repeat_rate_pct\nFROM customer_night_counts;",
+    "business_interpretation": "Over half or a substantial cohort of night buyers return for a second midnight order within the 8-week post-launch window, showing stickiness.",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q9",
+    "business_question": "What is the refund rate (refunded GMV / GMV %) for night and day orders since launch?",
+    "final_answer": "Night: 2.72% | Day: 1.81%",
+    "sql_query": "-- [Q9] Refund rate (refunded GMV as % of GMV) for night and day orders since launch\nSELECT\n    period_label,\n    ROUND(SUM(refund_gmv), 2) AS refunded_gmv,\n    ROUND(SUM(gmv), 2) AS total_gmv,\n    ROUND(100.0 * SUM(refund_gmv) / SUM(gmv), 2) AS refund_rate_pct\nFROM orders_delivered_clean\nWHERE since_launch = true\nGROUP BY period_label\nORDER BY period_label DESC;",
+    "business_interpretation": "Refunds were joined strictly to their parent order_id (avoiding the +6h refund timestamp shift that would misclassify 4,303 refunds).",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q10",
+    "business_question": "How many duplicate order rows were removed during cleaning?",
+    "final_answer": "3,702 rows (1,133 exact raw + 2,569 cross-system app/legacy_pos)",
+    "sql_query": "-- [Q10] Duplicate order rows removed during cleaning\nSELECT\n    COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_order_rows_removed\nFROM raw_orders;",
+    "business_interpretation": "Exact full-row deduplication alone catches only 1,133 duplicates; normalizing UTC/IST and city spellings exposes all 3,702 duplicate order_ids.",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q11",
+    "business_question": "How many raw rows have timestamps stamped in UTC?",
+    "final_answer": "102,224 raw rows (100% of legacy_pos; 30.04% of raw orders.csv)",
+    "sql_query": "-- [Q11] Raw rows with timestamps stamped in UTC\nSELECT\n    COUNT(*) AS raw_utc_rows\nFROM raw_orders\nWHERE source_system = 'legacy_pos' AND created_at LIKE '%Z';",
+    "business_interpretation": "Failure to convert these 102,224 UTC rows to IST would shift late-night/evening orders by 5 hours 30 minutes and corrupt every night metric.",
+    "sql_vs_python_check": "MATCH"
+  },
+  {
+    "question_no": "Q12",
+    "business_question": "Experiment: night orders per assigned user (free_delivery vs control) and % lift since launch.",
+    "final_answer": "free_delivery: 0.7467 (15,754/21,098) | control: 0.6501 (13,589/20,902) | Lift: +14.85%",
+    "sql_query": "-- [Q12] Experiment: night orders per assigned user (free_delivery vs control) & % lift\nWITH user_night_orders AS (\n    SELECT\n        e.customer_id,\n        e.experiment_group,\n        COALESCE(o.night_orders, 0) AS night_orders\n    FROM experiment_assignment e\n    LEFT JOIN (\n        SELECT customer_id, COUNT(*) AS night_orders\n        FROM orders_delivered_clean\n        WHERE since_launch = true AND is_night = true\n        GROUP BY customer_id\n    ) o ON e.customer_id = o.customer_id\n),\ngrp AS (\n    SELECT\n        experiment_group,\n        COUNT(*) AS assigned_users,\n        SUM(night_orders) AS total_night_orders,\n        AVG(night_orders) AS night_orders_per_assigned_user\n    FROM user_night_orders\n    GROUP BY experiment_group\n)\nSELECT\n    experiment_group,\n    assigned_users,\n    total_night_orders,\n    ROUND(night_orders_per_assigned_user, 6) AS night_orders_per_assigned_user,\n    ROUND(\n        100.0 * (\n            MAX(CASE WHEN experiment_group = 'free_delivery' THEN night_orders_per_assigned_user END) OVER ()\n            - MAX(CASE WHEN experiment_group = 'control' THEN night_orders_per_assigned_user END) OVER ()\n        ) / MAX(CASE WHEN experiment_group = 'control' THEN night_orders_per_assigned_user END) OVER (),\n        2\n    ) AS lift_pct_treatment_vs_control\nFROM grp\nORDER BY experiment_group DESC;",
+    "business_interpretation": "Using all 42,000 assigned users as denominator, free delivery lifts night order frequency by +14.85% \u2014 evaluated further for margin impact and novelty effect in Phase 7.",
+    "sql_vs_python_check": "MATCH"
+  }
+]
